@@ -376,9 +376,11 @@ function banner(t,warn){const b=$('#banner');b.textContent=t;b.hidden=!t;b.class
 
 saveCart();renderRound();renderCatalog();route();
 (async()=>{
-  try{const seen=new Set(),all=[];
+  try{const seen=new Map(),all=[];
     const texts=await Promise.all(BOOKS_FILES.map(f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.text():'').catch(()=>'')));
-    texts.forEach((t,fi)=>{if(!t)return;parseCSV(t).slice(1).forEach((r,i)=>{const isbn=(r[6]||'').replace(/[^0-9Xx]/g,'');if(isbn.length>=10){if(seen.has(isbn))return;seen.add(isbn)}all.push([fi,i,r])})});
+    texts.forEach((t,fi)=>{if(!t)return;parseCSV(t).slice(1).forEach((r,i)=>{const isbn=(r[6]||'').replace(/[^0-9Xx]/g,'');
+      if(isbn.length>=10){const old=seen.get(isbn);if(old){for(const k of [2,3,4,8])if(!(old[k]||'').trim()&&(r[k]||'').trim())old[k]=r[k];return}seen.set(isbn,r)}
+      all.push([fi,i,r])})});
     if(!all.length)throw 0;
     catalog=all.map(([fi,i,r])=>({id:'k'+fi+'-'+i,type:'หนังสือเล่ม',cat:(r[0]||'').trim()||'ไม่ระบุหมวด',title:(r[1]||'').trim(),author:(r[2]||'').trim(),publisher:(r[3]||'').trim(),year:(r[4]||'').trim(),price:parseFloat(String(r[5]||'').replace(/[^0-9.]/g,''))||0,isbn:(r[6]||'').trim(),lang:(r[7]||'').trim()||'ไทย',url:(r[8]||'').trim(),...(/หมด/.test(r[9]||'')?{out:true}:{})})).filter(b=>b.title);
     const ids=new Set(catalog.map(b=>b.id));cart=cart.filter(c=>c.manual||ids.has(c.id));saveCart();

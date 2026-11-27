@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BCNN Library เสนอซื้อหนังสือ 2570</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ประกาศห้องสมุดที่เป็นทางการแต่ใช้ง่าย แบบร้านหนังสือออนไลน์
+   IDEA: แคตตาล็อกให้เลือกหนังสือ ใส่ตะกร้า แล้วส่งคำขอ
+   PICTURE: ชั้นหนังสือ SVG ใต้หัวเรื่อง และปกจำลองตามสีหมวดในการ์ดหนังสือแต่ละเล่ม
+   COLOUR and TYPE: น้ำเงินเขียวผ้าปกหนังสือ #0e4d64, ฟ้าอ่อน, ส้มแดงสำหรับปุ่ม; Anuphan + Sarabun
+   LAYOUT: แถบหัวเต็มจอพร้อมช่องค้นหาและขั้นตอน ตัวกรอง กริดการ์ด ตะกร้า คำขอของฉัน หน้าเจ้าหน้าที่ */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a21);--ink:light-dark(#10232b,#e6f1f4);--mute:light-dark(#53666d,#9bb3ba);--line:light-dark(#d5e3e7,#1f3a44);--card:light-dark(#f4f9fa,#0f252e);--main:#0e4d64;--main2:light-dark(#dff0f5,#12323d);--acc:#e0483a;--ok:light-dark(#167a4f,#4cc28a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,Sarabun,sans-serif;line-height:1.15;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{position:sticky;top:0;z-index:9;background:var(--main);color:#fff;border-bottom:1px solid #ffffff22}
+.top .wrap{display:flex;align-items:center;gap:12px;padding:8px max(5vw,16px);flex-wrap:wrap}
+.brand{font:700 18px Anuphan,sans-serif;margin-inline-end:auto;line-height:1.2}.brand small{display:block;font:400 13px Sarabun,sans-serif;opacity:.8}
+.top a{text-decoration:none;font-weight:600;padding:8px 10px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.top a[aria-current=page]{background:#ffffff22}
+.badge{background:var(--acc);color:#fff;border-radius:20px;font-size:13px;padding:0 7px;min-width:22px;text-align:center}
+.hero{background:var(--main);color:#fff;padding-bottom:0}
+.round{display:inline-flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:20px;padding:4px 14px;font-size:14px}
+.round i{width:9px;height:9px;border-radius:50%;background:#5ee19a}.round.closed i{background:#ff8f86}
+.hero h1{font-size:clamp(30px,4.6vw,48px);margin:14px 0 8px}
+.hero p{margin:0;opacity:.92;max-width:62ch}
+.sbox{display:flex;gap:8px;margin-top:18px;max-width:720px}
+.sbox input{flex:1;border:0;min-height:52px;font-size:17px}
+.hint{font-size:13.5px;opacity:.8;margin-top:6px}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0;list-style:none;font-size:15px}
+.steps li{display:flex;gap:8px;align-items:center}.steps b{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--main);display:grid;place-items:center;font-size:14px}
+.counts{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:20px}.counts div{font-size:14px;opacity:.85}.counts b{display:block;font:700 24px/1.15 Anuphan,sans-serif;opacity:1}
+.shelf{position:relative;height:96px;margin-top:16px}.shelf svg{position:absolute;inset:0;width:100%;height:100%}
+.note{background:var(--main2);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:15px}.note.warn{background:light-dark(#fdeceb,#3a1714)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{flex:none;font:600 15.5px Anuphan,sans-serif;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 8px;cursor:pointer;min-height:46px}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}.tabs small{font-weight:500;opacity:.75}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font:15px Sarabun,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 12px;cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--main);color:#fff;border-color:var(--main)}
+details.adv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-bottom:16px}
+details.adv summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;padding-bottom:14px}
+.full{grid-column:1/-1}.half{grid-column:span 2}
+.range{display:flex;gap:6px;align-items:center}
+label{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}label i{color:var(--acc);font-style:normal}
+input,select,textarea{width:100%;font:16px Sarabun,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;min-height:46px}
+textarea{min-height:80px;resize:vertical}input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar .sel{display:flex;gap:8px;flex-wrap:wrap}.bar select{width:auto;min-height:42px}
+.btn{font:600 15.5px Anuphan,sans-serif;border-radius:8px;border:0;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--acc);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}.btn.sm{padding:5px 12px;min-height:38px;font-size:14px}
+.btn.in{background:var(--main2);color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.link{background:none;color:var(--acc);padding:4px 6px;min-height:36px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.bk{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.cov{height:118px;padding:12px 14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.cov::before{content:"";position:absolute;inset:0 auto 0 0;width:10px;background:#0003}
+.cov::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:#ffffff1a}
+.cov span{font:600 12.5px Sarabun,sans-serif;background:#0003;border-radius:10px;padding:1px 8px;align-self:flex-start;position:relative}
+.cov b{font:600 15px/1.3 Anuphan,sans-serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;position:relative}
+.bk .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+.bk .cat{font-size:13.5px;color:var(--main);font-weight:600;background:none;border:0;padding:0;text-align:start;cursor:pointer;font-family:inherit}
+:root[data-theme=dark] .bk .cat{color:#7fc4d6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bk .cat{color:#7fc4d6}}
+.bk h3{font-size:16px;line-height:1.35}
+.bk .au{font-size:14.5px;color:var(--mute)}
+.bk .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px}
+.price{font:700 17px Anuphan,sans-serif;white-space:nowrap}
+.smp{font-size:12px;color:var(--mute)}
+.pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:22px}
+.empty{color:var(--mute);padding:36px 0;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th{text-align:start;font-weight:600;color:var(--mute);font-size:14px;border-bottom:2px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--mute);font-size:13.5px}
+td input[type=number]{width:80px;min-height:40px}
+.tot{text-align:end;font:700 19px Anuphan,sans-serif;margin:12px 0 26px}
+form.req{max-width:780px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-bottom:16px}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}h2.sub{font-size:21px;margin:30px 0 12px}
+.msg{font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--acc)}
+.sub-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.sub-card header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.st{border-radius:20px;padding:2px 10px;font-size:13.5px;font-weight:600;background:var(--main2)}
+.st.ok{background:light-dark(#dcf3e7,#123a28);color:var(--ok)}.st.no{background:light-dark(#fdeceb,#3a1714);color:var(--acc)}
+.sub-card ul{margin:0;padding-inline-start:20px;font-size:15px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi div{background:var(--card);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--mute)}.kpi b{display:block;font:700 26px/1.2 Anuphan,sans-serif;color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:22px}
+.scroll{overflow-x:auto}pre{overflow-x:auto;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid,.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid,.fg{grid-template-columns:minmax(0,1fr)}.half{grid-column:auto}.books{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cov{height:96px}.cov b{font-size:14px}.bk .bd{padding:10px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px;white-space:normal}.stack td:empty{display:none}}
+@media(max-width:380px){.books{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top .wrap{flex-wrap:nowrap;overflow-x:auto;gap:2px;scrollbar-width:none}.top a{flex:none;white-space:nowrap;padding:8px}.brand{display:none}.top a[data-nav=cart]{order:1}.top a[data-nav=new]{order:2}.top a[data-nav=mine]{order:3}.top a[data-nav=admin]{order:4}}
+@media(prefers-reduced-motion:no-preference){.bk{transition:transform .15s}.bk:hover{transform:translateY(-2px)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="brand">BCNN Library<small>ระบบเสนอซื้อหนังสือเข้าห้องสมุด</small></div>
+  <a href="#catalog" data-nav="catalog">เลือกหนังสือ</a>
+  <a href="#new" data-nav="new">สร้างคำขอที่ไม่มีในรายการ</a>
+  <a href="#cart" data-nav="cart">ตะกร้า <span class="badge" id="cartN">0</span></a>
+  <a href="#mine" data-nav="mine">ติดตามคำขอ</a>
+</div></div>
+
+<section class="hero band" id="hero"><div class="wrap">
+  <span class="round" id="round"><i></i><span id="roundTxt">ปีงบประมาณ 2570 · เปิดรับคำขอ</span></span>
+  <h1>เสนอซื้อหนังสือเข้าห้องสมุด</h1>
+  <p>อาจารย์ นักศึกษา และบุคลากร เลือกหนังสือเล่มที่ต้องการให้ BCNN Library จัดซื้อ ประจำปีงบประมาณ 2570 ไม่ต้องเข้าสู่ระบบ</p>
+  <form class="sbox" id="sform"><input id="q" type="search" placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง สำนักพิมพ์ หรือ ISBN" aria-label="ค้นหา"><button class="btn">ค้นหา</button></form>
+  <div class="hint">พิมพ์หลายคำโดยเว้นวรรคได้ ระบบจะแสดงเฉพาะเล่มที่มีครบทุกคำ · ไม่พบเล่มที่ต้องการ? <a href="#new">สร้างคำขอที่ไม่มีในรายการ</a></div>
+  <ol class="steps"><li><b>1</b>เลือกหนังสือ</li><li><b>2</b>ใส่ตะกร้า</li><li><b>3</b>กรอกข้อมูลแล้วส่งคำขอ</li></ol>
+  <div class="counts" id="counts"></div>
+  <div class="shelf"><svg id="shelf" aria-hidden="true"></svg></div>
+</div></section>
+
+<main class="band"><div class="wrap">
+  <div id="banner" class="note" hidden></div>
+
+  <section id="v-catalog">
+    <div class="chips" id="popCats"></div>
+    <details class="adv" id="adv"><summary>ค้นหาขั้นสูง / ตัวกรอง</summary>
+      <div class="grid">
+        <div><label for="fField">ค้นหาเฉพาะช่อง</label><select id="fField"><option value="">ทุกช่อง</option><option value="title">ชื่อเรื่อง</option><option value="author">ผู้แต่ง</option><option value="publisher">สำนักพิมพ์</option><option value="isbn">ISBN</option></select></div>
+        <div><label for="fCat">หมวดหมู่</label><select id="fCat"></select></div>
+        <div><label for="fLang">ภาษา</label><select id="fLang"></select></div>
+        <div><label>ราคา (บาท)</label><div class="range"><input id="pMin" inputmode="numeric" placeholder="ตั้งแต่" aria-label="ราคาตั้งแต่"><span>–</span><input id="pMax" inputmode="numeric" placeholder="ถึง" aria-label="ราคาถึง"></div></div>
+        <div><label>ปีที่พิมพ์ (พ.ศ.)</label><div class="range"><input id="yMin" inputmode="numeric" placeholder="ตั้งแต่" aria-label="ปีตั้งแต่"><span>–</span><input id="yMax" inputmode="numeric" placeholder="ถึง" aria-label="ปีถึง"></div></div>
+        <div class="full" style="display:flex;gap:10px"><button class="btn" id="fGo" type="button">ค้นหา</button><button class="btn ghost" id="fClr" type="button">ล้าง</button></div>
+      </div>
+    </details>
+    <div class="bar"><div id="found"></div><div class="sel">
+      <select id="sort" aria-label="เรียงตาม"><option value="new">เพิ่มล่าสุด</option><option value="title">ชื่อเรื่อง ก–ฮ</option><option value="year">ปีพิมพ์ใหม่ → เก่า</option><option value="pa">ราคาน้อย → มาก</option><option value="pd">ราคามาก → น้อย</option></select>
+      <select id="per" aria-label="จำนวนต่อหน้า"><option>24</option><option>48</option><option>96</option></select></div></div>
+    <div class="books" id="books"></div>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <section id="v-cart" hidden>
+    <h2>ตะกร้าหนังสือ</h2>
+    <div class="scroll"><table class="stack" id="cartT"><thead><tr><th>หนังสือ</th><th>หมวด</th><th class="n">ราคา</th><th class="n">จำนวน</th><th class="n">รวม</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="tot" id="cartTot"></div>
+    <p style="margin:0 0 6px"><a class="btn ghost sm" href="#new">+ สร้างคำขอที่ไม่มีในรายการ</a></p>
+    <form class="req" id="reqF" novalidate style="position:relative">
+      <h2 class="sub">ข้อมูลผู้เสนอ</h2>
+      <div class="fg">
+        <div><label for="rName">ชื่อ-นามสกุล <i>*</i></label><input id="rName" autocomplete="name"></div>
+        <div><label for="rStatus">สถานภาพ <i>*</i></label><select id="rStatus"></select></div>
+        <div><label for="rUnit">คณะ / หน่วยงาน <i>*</i></label><input id="rUnit"></div>
+        <div><label for="rMajor">สาขาวิชา</label><input id="rMajor"></div>
+        <div><label for="rEmail">อีเมล <i>*</i></label><input id="rEmail" type="email" autocomplete="email"></div>
+        <div><label for="rTel">โทรศัพท์</label><input id="rTel" type="tel" autocomplete="tel"></div>
+        <div><label for="rCourse">ใช้ประกอบรายวิชา / งานวิจัย</label><input id="rCourse"></div>
+        <div><label for="rPurp">วัตถุประสงค์ <i>*</i></label><select id="rPurp"></select></div>
+        <div style="grid-column:1/-1"><label for="rNote">หมายเหตุถึงห้องสมุด</label><textarea id="rNote"></textarea></div>
+      </div>
+      <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="rWeb">เว็บไซต์</label><input id="rWeb" tabindex="-1" autocomplete="off"></div>
+      <button class="btn" id="send">ส่งคำขอ</button> <span class="msg" id="rMsg" role="status"></span>
+    </form>
+  </section>
+
+  <section id="v-new" hidden>
+    <h2>สร้างคำขอที่ไม่มีในรายการ</h2>
+    <p style="margin:-4px 0 18px;max-width:62ch">ไม่พบหนังสือที่ต้องการในแคตตาล็อก? กรอกข้อมูลเท่าที่ทราบ ยิ่งมี ISBN หรือลิงก์ร้านค้า ห้องสมุดจะจัดหาได้เร็วขึ้น แล้วกดใส่ตะกร้าเพื่อส่งคำขอพร้อมกับเล่มอื่น</p>
+    <form class="req" id="newF" novalidate>
+      <div class="fg">
+        <div style="grid-column:1/-1"><label for="mTitle">ชื่อเรื่อง <i>*</i></label><input id="mTitle"></div>
+        <div><label for="mAuthor">ผู้แต่ง</label><input id="mAuthor"></div>
+        <div><label for="mPub">สำนักพิมพ์</label><input id="mPub"></div>
+        <div><label for="mIsbn">ISBN</label><input id="mIsbn" inputmode="numeric"></div>
+        <div><label for="mYear">ปีที่พิมพ์ (พ.ศ.)</label><input id="mYear" inputmode="numeric" maxlength="4"></div>
+        <div><label for="mPrice">ราคาโดยประมาณ (บาท)</label><input id="mPrice" inputmode="decimal"></div>
+        <div><label for="mQty">จำนวนเล่ม</label><input id="mQty" type="number" min="1" max="50" value="1"></div>
+        <div><label for="mCat">หมวดหมู่</label><select id="mCat"></select></div>
+        <div><label for="mLang">ภาษา</label><select id="mLang"><option>ไทย</option><option>อังกฤษ</option><option>อื่น ๆ</option></select></div>
+        <div style="grid-column:1/-1"><label for="mLink">ลิงก์ร้านค้าหรือข้อมูลหนังสือ</label><input id="mLink" type="url" placeholder="https://"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn" id="mAdd">ใส่ตะกร้า</button><a class="btn ghost" href="#cart">ไปที่ตะกร้า <span class="badge" id="cartN2">0</span></a><span class="msg" id="mMsg" role="status"></span></div>
+    </form>
+    <h3 style="margin:30px 0 10px" id="newListH" hidden>คำขอนอกรายการในตะกร้าของคุณ</h3>
+    <ul id="newList" style="padding-inline-start:20px"></ul>
+  </section>
+
+  <section id="v-mine" hidden>
+    <h2>ติดตามคำขอ</h2>
+    <div id="mineMsg"></div>
+    <form class="req" id="lookF" novalidate>
+      <p style="margin:-4px 0 14px">กรอกอีเมลที่ใช้ส่งคำขอ และรหัสคำขอที่ได้รับหลังส่ง</p>
+      <div class="fg">
+        <div><label for="lEmail">อีเมล <i>*</i></label><input id="lEmail" type="email" autocomplete="email"></div>
+        <div><label for="lCode">รหัสคำขอ <i>*</i></label><input id="lCode" placeholder="เช่น BC261127-K7QX" autocapitalize="characters"></div>
+      </div>
+      <button class="btn" id="lGo">ดูสถานะ</button> <span class="msg" id="lMsg" role="status"></span>
+    </form>
+    <div id="savedCodes" style="margin-top:18px"></div>
+    <div id="lookResult" style="margin-top:18px"></div>
+  </section>
+
+</div></main>
+<footer class="band"><div class="wrap">BCNN Library · ระบบเสนอซื้อหนังสือเข้าห้องสมุด · ข้อมูลที่กรอกใช้เพื่อการจัดซื้อหนังสือเท่านั้น · <a href="#cart">ไปที่ตะกร้า</a></div></footer>
+
+<script>
+{
+const TYPES=['หนังสือเล่ม'];
+const CATS=['นวนิยาย','เรื่องสั้น','วรรณกรรม','นิทาน','แพทยศาสตร์และสุขภาพ','จิตวิทยา','ปรัชญาและจิตวิทยา','ภาษาศาสตร์','วิทยาการคอมพิวเตอร์และสารสนเทศ','เทคโนโลยี','วิศวกรรมศาสตร์','การศึกษา','การบัญชี','บริหารธุรกิจ','เศรษฐศาสตร์','การโฆษณาและประชาสัมพันธ์','สังคมศาสตร์','นิติศาสตร์','รัฐประศาสนศาสตร์','ประวัติศาสตร์และภูมิศาสตร์','ภูมิศาสตร์และการท่องเที่ยว','วิทยาศาสตร์','คณิตศาสตร์','สถิติศาสตร์','ฟิสิกส์','เคมี','ชีววิทยา','เกษตรกรรม','ศิลปกรรม','ดนตรี','การประกอบอาหาร','ชีวประวัติ','ศาสนา','กีฬา เกมและความบันเทิง'];
+const STATUS=['อาจารย์','นักศึกษา','บุคลากร / เจ้าหน้าที่'];
+const PURP=['ประกอบการเรียนการสอน','การวิจัย / ผลงานวิชาการ','พัฒนาการทำงาน','ความรู้ทั่วไป / การอ่านเพื่อความเพลิดเพลิน'];
+const SUBST=['รอพิจารณา','อนุมัติจัดซื้อ','ไม่อนุมัติ','จัดซื้อแล้ว'];
+const PAL=['#0e4d64','#b5452f','#2f6f8f','#6b4c8a','#1f7a5a','#a8641d','#38506b','#8c3b5a','#3d6b2f','#5a5f2a'];
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opts=(a,sel,first)=>(first!=null?`<option value="">${esc(first)}</option>`:'')+a.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`}).join('');
+const baht=n=>'฿'+(Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=n=>(Number(n)||0).toLocaleString('th-TH');
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const color=c=>PAL[hash(c)%PAL.length];
+const bkey=b=>{const i=String(b.isbn||'').replace(/[^0-9xX]/g,'');return i.length>=10?'i'+i:'t'+String(b.title||'').toLowerCase().replace(/[\s\p{P}]/gu,'')};
+
+/* ===== ตั้งค่า: วาง URL ของ Apps Script Web App (ลงท้ายด้วย /exec) ระหว่างเครื่องหมายคำพูด ===== */
+const API_URL='https://script.google.com/macros/s/AKfycbw8rbjNzBoMr-szViG6ooakrpdFSj3-gc7TBf_cpjDPduru-CuBnG148kPalMmHqJItzQ/exec';
+const BOOKS_FILE='books.csv';
+/* ============================================================================================ */
+const apiReady=/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL);
+let catalog=[],settings={label:'รอบที่ 1 / 2570',open:true,close:''},formOpenedAt=Date.now();
+let F={q:'',field:'',type:'',cat:'',lang:'',pmin:'',pmax:'',ymin:'',ymax:'',sort:'new',per:24,page:1};
+let cart=[];try{cart=JSON.parse(localStorage.getItem('cart2570')||'[]')}catch{}
+cart=Array.isArray(cart)?cart.filter(c=>c&&(!c.type||c.type==='หนังสือเล่ม')):[];
+const saveCart=()=>{try{localStorage.setItem('cart2570',JSON.stringify(cart))}catch{}$('#cartN').textContent=cart.reduce((s,c)=>s+c.qty,0);if(typeof renderCatalog==='function'&&catalog)renderCatalog()};
+
+$('#rStatus').innerHTML=opts(STATUS,'','— เลือก —');$('#rPurp').innerHTML=opts(PURP,'','— เลือก —');
+$('#mCat').innerHTML=opts(CATS,'','— เลือก —');
+
+/* ---------- sample catalogue (written only when staff click the button, or in preview) ---------- */
+function sample(){const S=[['e-Book','วิทยาการคอมพิวเตอร์และสารสนเทศ','การเขียนโปรแกรมภาษา Python เบื้องต้น','ไทย'],['หนังสือเล่ม','วิทยาการคอมพิวเตอร์และสารสนเทศ','ปัญญาประดิษฐ์สำหรับทุกคน','ไทย'],['e-Book','วิทยาการคอมพิวเตอร์และสารสนเทศ','Data Science Fundamentals','อังกฤษ'],['e-Book','แพทยศาสตร์และสุขภาพ','การพยาบาลผู้สูงอายุ','ไทย'],['หนังสือเล่ม','แพทยศาสตร์และสุขภาพ','โภชนาการเพื่อสุขภาพ','ไทย'],['e-Book','แพทยศาสตร์และสุขภาพ','Basic Pharmacology','อังกฤษ'],['หนังสือเล่ม','นวนิยาย','บ้านริมโขง','ไทย'],['e-Book','นวนิยาย','ลมหนาวที่ภูพาน','ไทย'],['หนังสือเล่ม','เรื่องสั้น','รวมเรื่องสั้นแห่งปี','ไทย'],['e-Book','จิตวิทยา','จิตวิทยาการเรียนรู้','ไทย'],['หนังสือเล่ม','จิตวิทยา','จิตวิทยาเชิงบวกในที่ทำงาน','ไทย'],['e-Book','การศึกษา','การออกแบบการเรียนรู้เชิงรุก','ไทย'],['หนังสือเล่ม','การศึกษา','การวัดและประเมินผลการศึกษา','ไทย'],['e-Book','การบัญชี','การบัญชีชั้นต้น','ไทย'],['หนังสือเล่ม','การบัญชี','การภาษีอากรธุรกิจ','ไทย'],['e-Book','บริหารธุรกิจ','การตลาดดิจิทัล','ไทย'],['e-Book','บริหารธุรกิจ','การจัดการทรัพยากรมนุษย์','ไทย'],['หนังสือเล่ม','เศรษฐศาสตร์','เศรษฐศาสตร์จุลภาค','ไทย'],['e-Book','ภาษาศาสตร์','ภาษาอังกฤษเพื่อการสื่อสาร','ไทย'],['หนังสือเล่ม','ภาษาศาสตร์','Academic Writing in English','อังกฤษ'],['e-Book','นิติศาสตร์','กฎหมายแพ่งและพาณิชย์ว่าด้วยสัญญา','ไทย'],['หนังสือเล่ม','รัฐประศาสนศาสตร์','การบริหารราชการไทย','ไทย'],['e-Book','ภูมิศาสตร์และการท่องเที่ยว','การจัดการการท่องเที่ยวชุมชน','ไทย'],['หนังสือเล่ม','ประวัติศาสตร์และภูมิศาสตร์','ประวัติศาสตร์ลุ่มน้ำโขง','ไทย'],['e-Book','วิทยาศาสตร์','วิทยาศาสตร์สิ่งแวดล้อม','ไทย'],['หนังสือเล่ม','คณิตศาสตร์','แคลคูลัส 1','ไทย'],['e-Book','สถิติศาสตร์','สถิติเพื่อการวิจัย','ไทย'],['หนังสือเล่ม','ฟิสิกส์','ฟิสิกส์ทั่วไป','ไทย'],['e-Book','เคมี','เคมีอินทรีย์เบื้องต้น','ไทย'],['หนังสือเล่ม','เกษตรกรรม','เกษตรอินทรีย์','ไทย'],['e-Book','วิศวกรรมศาสตร์','วงจรไฟฟ้าเบื้องต้น','ไทย'],['หนังสือเล่ม','การประกอบอาหาร','อาหารพื้นถิ่นอีสาน','ไทย'],['หนังสือเล่ม','นิทาน','นิทานพื้นบ้านสำหรับเด็ก','ไทย']];
+  return S.map(([,cat,title,lang],i)=>({id:'s'+i,type:'หนังสือเล่ม',cat,title,author:'ผู้แต่ง (ตัวอย่าง)',publisher:'สำนักพิมพ์ (ตัวอย่าง)',year:String(2566+(i*7)%4),price:Math.round((180+(i*137)%620)/5)*5,isbn:'',lang,sample:true}))}
+
+/* ---------- catalogue ---------- */
+const inRange=(v,a,b)=>(a===''||v>=Number(a))&&(b===''||v<=Number(b));
+function filtered(skipType){
+  const words=F.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return catalog.filter(b=>{
+    if(!skipType&&F.type&&b.type!==F.type)return false;if(F.cat&&b.cat!==F.cat)return false;if(F.lang&&b.lang!==F.lang)return false;
+    if(!inRange(Number(b.price)||0,F.pmin,F.pmax)||!inRange(Number(b.year)||0,F.ymin,F.ymax))return false;
+    if(words.length){const hay=(F.field?String(b[F.field]||''):[b.title,b.author,b.publisher,b.isbn,b.cat].join(' ')).toLowerCase();if(!words.every(w=>hay.includes(w)))return false}
+    return true})}
+function renderCatalog(){
+  const cc={};for(const b of catalog)cc[b.cat]=(cc[b.cat]||0)+1;const top=Object.entries(cc).sort((a,b)=>b[1]-a[1]);
+  $('#popCats').innerHTML=top.slice(0,8).map(([c,n])=>`<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${F.cat===c}">${esc(c)} ${num(n)}</button>`).join('');
+  $('#fCat').innerHTML=opts(top.map(([c,n])=>[c,`${c} (${num(n)})`]),F.cat,'ทุกหมวด');
+  const lc={};for(const b of catalog)if(b.lang)lc[b.lang]=(lc[b.lang]||0)+1;$('#fLang').innerHTML=opts(Object.entries(lc).map(([l,n])=>[l,`${l} (${num(n)})`]),F.lang,'ทุกภาษา');
+  $('#counts').innerHTML=[['หนังสือเล่มให้เลือก',catalog.length],['หมวดหมู่',top.length],['ในตะกร้าของคุณ',cart.reduce((s,c)=>s+c.qty,0)]].map(([t,n])=>`<div><b>${num(n)}</b>${esc(t)}</div>`).join('');
+  let L=filtered();const so={title:(a,b)=>String(a.title).localeCompare(String(b.title),'th'),year:(a,b)=>(+b.year||0)-(+a.year||0),pa:(a,b)=>(+a.price||0)-(+b.price||0),pd:(a,b)=>(+b.price||0)-(+a.price||0)}[F.sort];if(so)L=[...L].sort(so);
+  const pages=Math.max(1,Math.ceil(L.length/F.per));F.page=Math.min(F.page,pages);const s=(F.page-1)*F.per,P=L.slice(s,s+F.per);
+  $('#found').textContent=L.length?`พบ ${num(L.length)} รายการ · แสดง ${num(s+1)}–${num(s+P.length)}`:'';
+  const inCart=new Set(cart.map(c=>c.id));
+  $('#books').innerHTML=P.length?P.map(b=>`<article class="bk"><div class="cov" style="background:${color(b.cat)}"><span>หนังสือเล่ม</span><b>${esc(b.title)}</b></div><div class="bd">
+    <button type="button" class="cat" data-cat="${esc(b.cat)}">${esc(b.cat)}</button><h3>${esc(b.title)}</h3><div class="au">${esc(b.author)}</div><div class="au">${b.year?'พิมพ์ พ.ศ. '+esc(b.year)+' ':''}${b.sample?'<span class="smp">ตัวอย่าง</span> ':''}${b.out?'<span class="smp">สินค้าหมดที่ร้าน</span> ':''}${/^https:\/\//.test(b.url||'')?`<a class="smp" href="${esc(b.url)}" target="_blank" rel="noopener">ดูที่ร้าน ↗</a>`:''}</div>
+    <div class="ft"><span class="price">${baht(b.price)}</span>${inCart.has(b.id)?`<a class="btn in sm" href="#cart">✓ ในตะกร้า</a>`:`<button class="btn sm" data-add="${esc(b.id)}">ใส่ตะกร้า</button>`}</div></div></article>`).join('')
+    :`<div class="empty" style="grid-column:1/-1">${catalog.length?'ไม่พบหนังสือที่ตรงกับเงื่อนไข ลองลดคำค้นหรือกด “ล้าง” ตัวกรอง':'ห้องสมุดยังไม่ได้เพิ่มรายการหนังสือ'}<br><br><a class="btn ghost" href="#new">สร้างคำขอที่ไม่มีในรายการ</a></div>`;
+  const pg=[];if(pages>1){pg.push(`<button class="btn ghost sm" data-pg="${F.page-1}" ${F.page<2?'disabled':''}>ก่อนหน้า</button>`);
+    const set=new Set([1,pages,F.page-1,F.page,F.page+1].filter(p=>p>=1&&p<=pages));let last=0;for(const p of [...set].sort((a,b)=>a-b)){if(p-last>1)pg.push('<span>…</span>');pg.push(`<button class="btn sm ${p===F.page?'':'ghost'}" data-pg="${p}">${p}</button>`);last=p}
+    pg.push(`<button class="btn ghost sm" data-pg="${F.page+1}" ${F.page>=pages?'disabled':''}>ถัดไป</button>`)}
+  $('#pager').innerHTML=pg.join('');nBooks=catalog.length;drawShelf();
+}
+const setF=o=>{Object.assign(F,o,{page:o.page||1});renderCatalog()};
+$('#sform').onsubmit=e=>{e.preventDefault();setF({q:$('#q').value.trim()});go('catalog');$('#books').scrollIntoView({block:'nearest'})};
+$('#q').oninput=()=>{if(!$('#q').value)setF({q:''})};
+$('#v-catalog').addEventListener('click',e=>{const t=e.target.closest('[data-type],[data-cat],[data-add],[data-pg]');if(!t)return;
+  if(t.dataset.type!=null)setF({type:t.dataset.type});
+  else if(t.dataset.cat!=null)setF({cat:F.cat===t.dataset.cat?'':t.dataset.cat});
+  else if(t.dataset.pg){setF({page:+t.dataset.pg});$('#v-catalog').scrollIntoView()}
+  else if(t.dataset.add){const b=catalog.find(x=>x.id===t.dataset.add);if(b&&!cart.some(c=>c.id===b.id)){cart.push({id:b.id,url:b.url||'',title:b.title,author:b.author,publisher:b.publisher,type:'หนังสือเล่ม',cat:b.cat,year:b.year,price:+b.price||0,isbn:b.isbn||'',qty:1});saveCart();renderCatalog()}}});
+$('#fGo').onclick=()=>setF({field:$('#fField').value,cat:$('#fCat').value,lang:$('#fLang').value,pmin:$('#pMin').value.trim(),pmax:$('#pMax').value.trim(),ymin:$('#yMin').value.trim(),ymax:$('#yMax').value.trim()});
+$('#fClr').onclick=()=>{for(const i of ['#pMin','#pMax','#yMin','#yMax','#q'])$(i).value='';$('#fField').value='';setF({q:'',field:'',type:'',cat:'',lang:'',pmin:'',pmax:'',ymin:'',ymax:''})};
+$('#sort').onchange=e=>setF({sort:e.target.value});$('#per').onchange=e=>setF({per:+e.target.value});
+
+/* ---------- cart & request ---------- */
+function renderCart(){
+  $('#cartT tbody').innerHTML=cart.length?cart.map((c,i)=>`<tr><td><b>${esc(c.title)}</b><small>${esc([c.author,c.publisher,c.year&&'พ.ศ. '+c.year,c.manual&&'เสนอเพิ่มนอกรายการ'].filter(Boolean).join(' · '))}</small></td><td>${esc(c.cat)}</td><td class="n">${baht(c.price)}</td><td class="n"><input type="number" min="1" max="50" value="${c.qty}" data-q="${i}" aria-label="จำนวน"></td><td class="n">${baht(c.price*c.qty)}</td><td><button class="btn link" data-rm="${i}">ลบ</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">ตะกร้ายังว่าง <a href="#catalog">เลือกหนังสือ</a> หรือสร้างคำขอที่ไม่มีในรายการด้านล่าง</td></tr>`;
+  $('#cartTot').textContent=cart.length?`รวม ${num(cart.reduce((s,c)=>s+c.qty,0))} เล่ม · ${baht(cart.reduce((s,c)=>s+c.price*c.qty,0))}`:'';
+  $('#send').disabled=!settings.open;
+}
+$('#cartT').addEventListener('change',e=>{const i=e.target.dataset.q;if(i==null)return;cart[i].qty=Math.max(1,Math.min(50,parseInt(e.target.value)||1));saveCart();renderCart()});
+$('#cartT').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i==null)return;cart.splice(+i,1);saveCart();renderCart()});
+function renderNew(){const L=cart.filter(c=>c.manual);$('#newListH').hidden=!L.length;
+  $('#newList').innerHTML=L.map(c=>`<li>${esc(c.title)} <small style="color:var(--mute)">· ${num(c.qty)} เล่ม${c.author?' · '+esc(c.author):''}</small></li>`).join('');$('#cartN2').textContent=cart.reduce((s,c)=>s+c.qty,0)}
+$('#newF').onsubmit=e=>{e.preventDefault();const m=$('#mMsg'),t=$('#mTitle').value.trim(),link=$('#mLink').value.trim();
+  if(!t){m.textContent='กรุณากรอกชื่อเรื่อง';m.className='msg bad';$('#mTitle').focus();return}
+  if(link&&!/^https?:\/\/\S+\.\S+/.test(link)){m.textContent='ลิงก์ต้องขึ้นต้นด้วย https://';m.className='msg bad';$('#mLink').focus();return}
+  cart.push({id:'m'+Date.now(),manual:true,title:t,author:$('#mAuthor').value.trim(),publisher:$('#mPub').value.trim(),isbn:$('#mIsbn').value.trim(),year:$('#mYear').value.trim(),type:'หนังสือเล่ม',cat:$('#mCat').value,lang:$('#mLang').value,url:link.replace(/^http:/,'https:'),price:parseFloat($('#mPrice').value)||0,qty:Math.max(1,Math.min(50,parseInt($('#mQty').value)||1))});
+  for(const i of ['#mTitle','#mAuthor','#mPub','#mIsbn','#mYear','#mPrice','#mLink'])$(i).value='';$('#mQty').value=1;
+  m.textContent=`ใส่ "${t}" ลงตะกร้าแล้ว เพิ่มเล่มอื่นต่อได้ หรือไปที่ตะกร้าเพื่อส่งคำขอ`;m.className='msg ok';saveCart();renderNew();$('#mTitle').focus()};
+try{const d=JSON.parse(localStorage.getItem('req2570')||'null');if(d)for(const k in d)if($('#'+k))$('#'+k).value=d[k]}catch{}
+
+let sending=false;
+const post=async body=>{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});return r.json()};
+const getApi=async p=>{const r=await fetch(API_URL+'?'+new URLSearchParams(p));return r.json()};
+$('#reqF').onsubmit=async e=>{e.preventDefault();if(sending)return;const m=$('#rMsg'),bad=t=>{m.textContent=t;m.className='msg bad'};
+  if(!apiReady)return bad('เว็บนี้ยังไม่ได้ตั้งค่า API_URL จึงยังส่งคำขอไม่ได้');
+  if(!settings.open)return bad('ขณะนี้ปิดรับคำขอแล้ว');if(!cart.length)return bad('ตะกร้ายังว่าง กรุณาเลือกหนังสืออย่างน้อย 1 รายการ');
+  if(cart.length>30)return bad('ส่งได้ครั้งละไม่เกิน 30 รายการ กรุณาแบ่งส่ง');
+  const ids=['rName','rStatus','rUnit','rMajor','rEmail','rTel','rCourse','rPurp','rNote'],r={};for(const k of ids)r[k]=$('#'+k).value.trim();
+  const miss=['rName','rStatus','rUnit','rEmail','rPurp'].find(k=>!r[k]);if(miss){$('#'+miss).focus();return bad('กรุณากรอกช่องที่มีเครื่องหมาย * ให้ครบ')}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.rEmail)){$('#rEmail').focus();return bad('รูปแบบอีเมลไม่ถูกต้อง')}
+  const body={hp:$('#rWeb').value,t:Date.now()-formOpenedAt,requester:{name:r.rName,status:r.rStatus,unit:r.rUnit,major:r.rMajor,email:r.rEmail,tel:r.rTel,course:r.rCourse,purpose:r.rPurp,note:r.rNote},
+    items:cart.map(c=>({title:c.title,author:c.author||'',publisher:c.publisher||'',isbn:c.isbn||'',year:c.year||'',cat:c.cat||'',price:+c.price||0,qty:+c.qty||1,manual:!!c.manual,url:c.url||''}))};
+  sending=true;$('#send').disabled=true;m.textContent='กำลังส่งคำขอ…';m.className='msg';
+  try{const res=await post(body);if(!res||!res.ok)throw new Error(res&&res.error||'ส่งคำขอไม่สำเร็จ');
+    try{const keep={};for(const k of ['rName','rStatus','rUnit','rMajor','rEmail','rTel'])keep[k]=r[k];localStorage.setItem('req2570',JSON.stringify(keep))}catch{}
+    saveCode({code:res.code,email:r.rEmail,at:new Date().toISOString(),n:body.items.length});
+    $('#rNote').value='';$('#rCourse').value='';cart=[];saveCart();renderCart();m.textContent='';
+    mineMsg=`ส่งคำขอเรียบร้อย ${body.items.length} รายการ · รหัสคำขอของคุณคือ ${res.code} กรุณาจดหรือแคปหน้าจอไว้เพื่อติดตามผล`;
+    $('#lEmail').value=r.rEmail;$('#lCode').value=res.code;location.hash='#mine';
+  }catch(err){bad(String(err&&err.message||'').length<160&&err.message!=='Failed to fetch'?err.message:'ส่งคำขอไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}
+  sending=false;$('#send').disabled=!settings.open};
+
+/* ---------- tracking ---------- */
+let mineMsg='';
+const stCls=s=>s==='อนุมัติจัดซื้อ'||s==='จัดซื้อแล้ว'?'st ok':s==='ไม่อนุมัติ'?'st no':'st';
+const dt=s=>{try{return new Date(s).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}catch{return''}};
+const loadCodes=()=>{try{const a=JSON.parse(localStorage.getItem('codes2570')||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
+const saveCode=c=>{try{localStorage.setItem('codes2570',JSON.stringify([c,...loadCodes().filter(x=>x.code!==c.code)].slice(0,20)))}catch{}};
+function renderMine(){$('#mineMsg').innerHTML=mineMsg?`<div class="note"><b>${esc(mineMsg)}</b></div>`:'';
+  const L=loadCodes();$('#savedCodes').innerHTML=L.length?`<h3 style="margin-bottom:8px">คำขอที่ส่งจากเครื่องนี้</h3>`+L.map(c=>`<button type="button" class="chip" data-code="${esc(c.code)}" data-email="${esc(c.email)}" style="margin:0 8px 8px 0">${esc(c.code)} · ${esc(dt(c.at))} · ${num(c.n)} รายการ</button>`).join(''):'';
+  if(mineMsg&&$('#lCode').value)lookup()}
+async function lookup(){const m=$('#lMsg'),email=$('#lEmail').value.trim(),code=$('#lCode').value.trim().toUpperCase();
+  if(!email||!code){m.textContent='กรุณากรอกอีเมลและรหัสคำขอ';m.className='msg bad';return}
+  if(!apiReady){m.textContent='เว็บนี้ยังไม่ได้ตั้งค่า API_URL';m.className='msg bad';return}
+  m.textContent='กำลังค้นหา…';m.className='msg';$('#lookResult').innerHTML='';
+  try{const res=await getApi({action:'status',email,code});if(!res.ok)throw new Error(res.error||'');m.textContent='';
+    const tot=res.items.reduce((a,b)=>a+(+b.price||0)*(+b.qty||1),0);
+    $('#lookResult').innerHTML=`<div class="sub-card"><header><div><b>${esc(res.code)}</b> · ${esc(dt(res.at))} · ${esc(res.round||'')}</div></header>
+      <div class="scroll"><table class="stack"><thead><tr><th>หนังสือ</th><th class="n">จำนวน</th><th class="n">ราคา</th><th>สถานะ</th></tr></thead><tbody>${res.items.map(b=>`<tr><td><b>${esc(b.title)}</b>${b.manual?'<small>นอกรายการ</small>':''}</td><td class="n">${num(b.qty)}</td><td class="n">${baht((+b.price||0)*(+b.qty||1))}</td><td><span class="${stCls(b.status)}">${esc(b.status||'รอพิจารณา')}</span></td></tr>`).join('')}</tbody></table></div>
+      <div style="text-align:end;font-weight:600;margin-top:8px">รวม ${baht(tot)}</div></div>`}
+  catch(err){m.textContent=err.message&&err.message!=='Failed to fetch'?err.message:'ค้นหาไม่สำเร็จ กรุณาลองใหม่';m.className='msg bad'}}
+$('#lookF').onsubmit=e=>{e.preventDefault();lookup()};
+$('#savedCodes').addEventListener('click',e=>{const b=e.target.closest('[data-code]');if(!b)return;$('#lEmail').value=b.dataset.email;$('#lCode').value=b.dataset.code;lookup()});
+
+/* ---------- csv ---------- */
+function parseCSV(t){const out=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))out.push(row);row=[]}else f+=c}
+  row.push(f);if(row.some(x=>x.trim()))out.push(row);return out}
+
+/* ---------- shelf picture ---------- */
+const shelf=$('#shelf');let nBooks=0;const SC=['#e0483a','#f4d7a8','#7fc4d6','#ffffff','#2f8fb0','#f08a5d','#c9e7ef'];
+const drawShelf=()=>{const W=shelf.clientWidth,H=shelf.clientHeight;if(!W)return;let x=0,i=0,s='';const base=H-10,fill=Math.min(nBooks?Math.max(8,Math.round(Math.log10(nBooks+1)*22)):0,999);
+  while(x<W-14){const w=13+((i*7)%9),h=46+((i*37)%40);
+    s+=i<fill?`<rect x="${x}" y="${base-h}" width="${w}" height="${h}" rx="2" fill="${SC[i%SC.length]}"/><rect x="${x+3}" y="${base-h+9}" width="${w-6}" height="3" fill="#0e4d64" opacity=".35"/>`:`<rect x="${x+.5}" y="${base-h+.5}" width="${w-1}" height="${h-1}" rx="2" fill="none" stroke="#fff" stroke-opacity=".2" stroke-dasharray="3 3"/>`;x+=w+3;i++}
+  shelf.innerHTML=s+`<rect x="0" y="${base}" width="${W}" height="10" fill="#08313f"/><rect x="0" y="${base}" width="${W}" height="2" fill="#fff" opacity=".2"/>`};
+const shelfRO=new ResizeObserver(drawShelf);shelfRO.observe(shelf);
+
+/* ---------- routing ---------- */
+function renderRound(){$('#round').classList.toggle('closed',!settings.open);$('#roundTxt').textContent=`ปีงบประมาณ 2570 · ${settings.label} · ${settings.open?'เปิดรับคำขอ':'ปิดรับคำขอแล้ว'}${settings.close?' · ปิดรับ '+settings.close:''}`;renderCart()}
+function go(v){for(const s of ['catalog','new','cart','mine'])$('#v-'+s).hidden=s!==v;if(v==='new')renderNew();$('#hero').hidden=v!=='catalog';
+  for(const a of $$('[data-nav]'))a.toggleAttribute('aria-current',a.dataset.nav===v),a.dataset.nav===v&&a.setAttribute('aria-current','page');
+  if(v==='cart')renderCart();if(v==='mine')renderMine();else mineMsg=''}
+const route=()=>{const h=location.hash.slice(1);go(['new','cart','mine'].includes(h)?h:'catalog');scrollTo(0,0)};
+addEventListener('hashchange',route);
+function banner(t,warn){const b=$('#banner');b.textContent=t;b.hidden=!t;b.className='note'+(warn?' warn':'')}
+
+saveCart();renderRound();renderCatalog();route();
+(async()=>{
+  try{const res=await fetch(BOOKS_FILE,{cache:'no-cache'});if(!res.ok)throw 0;const rows=parseCSV(await res.text());
+    catalog=rows.slice(1).map((r,i)=>({id:'k'+i,type:'หนังสือเล่ม',cat:(r[0]||'').trim()||'ไม่ระบุหมวด',title:(r[1]||'').trim(),author:(r[2]||'').trim(),publisher:(r[3]||'').trim(),year:(r[4]||'').trim(),price:parseFloat(String(r[5]||'').replace(/[^0-9.]/g,''))||0,isbn:(r[6]||'').trim(),lang:(r[7]||'').trim()||'ไทย',url:(r[8]||'').trim(),...(/หมด/.test(r[9]||'')?{out:true}:{})})).filter(b=>b.title);
+    const ids=new Set(catalog.map(b=>b.id));cart=cart.filter(c=>c.manual||ids.has(c.id));saveCart();
+  }catch{catalog=sample();banner('ไม่พบไฟล์ '+BOOKS_FILE+' จึงแสดงรายการหนังสือตัวอย่าง',true)}
+  renderCatalog();
+  if(!apiReady){banner('ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html ดูหน้าเว็บได้ แต่ยังส่งคำขอไม่ได้',true);return}
+  try{const c=await getApi({action:'config'});if(c&&c.ok){settings={label:c.label||settings.label,open:!!c.open,close:c.close||''};renderRound();if(!settings.open)banner('ขณะนี้ปิดรับคำขอแล้ว ขอบคุณที่ให้ความสนใจ')}}catch{}
+})();
+}
+</script>
+</body>
+</html>

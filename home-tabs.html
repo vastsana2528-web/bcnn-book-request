@@ -1,8 +1,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;background:transparent}
-html,body{padding:0}.bc{padding:4px;font-family:'IBM Plex Sans Thai','Loma',sans-serif;color:#1F2933;font-size:15px;line-height:1.45}
+html,body{margin:0;background:transparent;height:100%;overflow:hidden}
+html,body{padding:0}.bc{padding:4px;min-height:100%;display:flex;flex-direction:column;justify-content:center;font-family:'IBM Plex Sans Thai','Loma',sans-serif;color:#1F2933;font-size:15px;line-height:1.45}
 .bc a{text-decoration:none}
 h2{font-family:'Anuphan','Loma',sans-serif;color:#0B2545;font-size:26px;margin:0 0 14px}
 .tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid #E1E5EB;margin-bottom:16px;scrollbar-width:none}
@@ -10,16 +10,18 @@ h2{font-family:'Anuphan','Loma',sans-serif;color:#0B2545;font-size:26px;margin:0
 .t{font:inherit;font-weight:600;white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 14px;min-height:44px;color:#5B6675;cursor:pointer}
 .t:hover{color:#0B2545}
 .t[aria-selected=true]{color:#0E7C74;border-bottom-color:#0E7C74}
-.p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.box{background:#F3F5F8;border-radius:18px;padding:26px 28px}
+.p{min-height:206px;align-content:start;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .p[hidden]{display:none}
-.c{display:flex;flex-direction:column;justify-content:center;background:#fff;border:1px solid #E1E5EB;border-radius:12px;padding:10px 14px;min-height:60px;color:#0B2545;transition:.15s}
+.c{display:flex;flex-direction:column;justify-content:center;background:#fff;border:1px solid #E1E5EB;border-radius:12px;padding:10px 14px;min-height:96px;color:#0B2545;transition:.15s}
 .c:hover{border-color:#0E7C74;box-shadow:0 6px 16px rgba(11,37,69,.1)}
-.c strong{font-size:15px;font-weight:600;line-height:1.3}
+.c strong{font-size:16px;font-weight:600;line-height:1.3}
 .c small{color:#5B6675;font-size:12.5px}
 .c.hl{background:#0B2545;border-color:#0B2545;color:#fff}.c.hl small{color:#C9D4E3}
-@media (max-width:640px){h2{font-size:21px;margin-bottom:8px}.p{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:190px;overflow-x:auto;padding-bottom:6px;gap:8px}.c{min-height:54px;padding:8px 10px}.c strong{font-size:14px}.t{padding:10px 10px}}
+@media (max-width:640px){.box{padding:12px;border-radius:14px}h2{font-size:19px;margin-bottom:4px}.tabs{margin-bottom:8px}.t{padding:8px 10px;font-size:14px}
+.p{min-height:0;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:172px;overflow-x:auto;padding-bottom:4px;gap:8px;scroll-snap-type:x mandatory}.c{scroll-snap-align:start;min-height:56px;padding:8px 10px}.c strong{font-size:14px}}
 </style>
-<div class="bc">
+<div class="bc"><div class="box">
 <h2>สารสนเทศและการบริการ</h2>
 <div class="tabs" role="tablist" aria-label="หมวดสารสนเทศ">
 <button class="t" role="tab" aria-selected="true" aria-controls="p1" id="t1">ตำราหลัก 5 สาขา</button>
@@ -69,7 +71,11 @@ h2{font-family:'Anuphan','Loma',sans-serif;color:#0B2545;font-size:26px;margin:0
 <a class="c" target="_blank" href="https://drive.google.com/file/d/1VvmOi8dO_YJ2iXv6j8gHx3Dd8fkpKXsC/view"><strong>รายงานสถิติ ปี 2568</strong><small>การใช้ทรัพยากรสารสนเทศ</small></a>
 <a class="c" target="_blank" href="https://drive.google.com/file/d/1jKJ0cURYEM1MuiZmjr8gIS5TucnM1lw6/view"><strong>รายงานสถิติ ปี 2569</strong><small>การใช้ทรัพยากรสารสนเทศ</small></a>
 </div>
-</div>
+</div></div>
 <script>
 document.querySelectorAll('.t').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.t').forEach(function(x){var on=x===b;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});});});
+</script>
+<script>
+(function(){var c=document.querySelector('.bc');function fit(){c.style.zoom=1;var h=c.scrollHeight,v=window.innerHeight;if(v>0&&h>v)c.style.zoom=Math.max(v/h,0.55);}
+window.addEventListener('resize',fit);window.addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);fit();})();
 </script>

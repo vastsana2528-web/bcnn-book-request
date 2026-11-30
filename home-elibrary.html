@@ -1,0 +1,55 @@
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;height:100%;overflow:hidden}body{display:flex;flex-direction:column;justify-content:center}
+.bc{padding:4px;font-family:'IBM Plex Sans Thai','Loma',sans-serif;color:#fff;font-size:15px;line-height:1.5}
+.bc a{text-decoration:none}.mb{display:none}
+.box{background:#0B2545;border-radius:18px;padding:28px 30px;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-bottom:20px}
+.kick{margin:0 0 4px;color:#E0A526;font-weight:600;font-size:14px}
+h2{font-family:'Anuphan','Loma',sans-serif;margin:0;font-size:28px;line-height:1.25}
+.sub{margin:6px 0 0;color:#C9D4E3;font-size:15px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.b{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;white-space:nowrap}
+.b1{background:#E0A526;color:#0B2545}.b1:hover{background:#F0B83A}
+.b2{border:1px solid rgba(255,255,255,.35);color:#fff}.b2:hover{background:rgba(255,255,255,.08)}
+.lbl{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-weight:600;color:#DCE4EE}
+.nav{display:flex;gap:6px}
+.nav button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font-size:18px;cursor:pointer;line-height:1}
+.nav button:hover{background:rgba(255,255,255,.1)}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:2px}
+.row::-webkit-scrollbar{display:none}
+.bk{scroll-snap-align:start;color:#fff;display:flex;flex-direction:column;gap:8px}
+.cv{position:relative;display:block;aspect-ratio:400/568;border-radius:8px;overflow:hidden;background:#1d3557;box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .15s}
+.bk:hover .cv{transform:translateY(-3px)}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.cv b{position:absolute;left:6px;top:6px;min-width:24px;height:24px;border-radius:12px;background:#E0A526;color:#0B2545;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.tt{font-size:13px;line-height:1.35;color:#DCE4EE;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:760px){.dk{display:none}.mb{display:inline}.box{padding:14px;border-radius:14px}.kick,.sub,.nav,.b2{display:none}h2{font-size:16px}.top{flex-wrap:nowrap;align-items:center;margin-bottom:10px;gap:10px}.b{min-height:38px;padding:0 12px;font-size:13px}.row{grid-auto-columns:84px;gap:10px}.tt{font-size:11.5px;-webkit-line-clamp:1}.lbl{margin-bottom:6px;font-size:13px}.cv b{min-width:20px;height:20px;font-size:11px}}
+</style>
+<div class="bc"><div class="box">
+<div class="top">
+<div><p class="kick">BCNN-eLibrary · หนังสืออิเล็กทรอนิกส์</p><h2>อ่าน e-Book ได้ทุกที่ ทุกเวลา</h2><p class="sub">ยืมอ่านหนังสือการแพทย์และการพยาบาลผ่านคอมพิวเตอร์ แท็บเล็ต หรือมือถือ</p></div>
+<div class="btns"><a class="b b1" href="https://elibrary-bcnn.cu-elibrary.com/" target="_blank"><span class="dk">เข้าสู่ BCNN-eLibrary</span><span class="mb">เข้าอ่าน</span> →</a><a class="b b2" href="https://drive.google.com/file/d/16Mox3p1X1-uyMnZoapYLi4jAG9_lIqCL/view" target="_blank">วิธีใช้งาน</a></div>
+</div>
+<div class="lbl"><span>หนังสือยอดนิยม</span><span class="nav"><button type="button" aria-label="เลื่อนซ้าย" data-d="-1">‹</button><button type="button" aria-label="เลื่อนขวา" data-d="1">›</button></span></div>
+<div class="row" id="row">
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/c446fd18-be13-4e61-b392-7ccdcb65ac2f" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/dfd01fd2-2e08-4f06-92a8-67045ade9e30.jpg" alt="" loading="lazy"><b>1</b></span><span class="tt">การตรวจสัมภาษณ์ทางจิตเวช</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/d85db8fc-071e-41bc-9984-e20acacbdd86" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/c65d171e-8bd0-4ec4-b35e-11ad08e37736.jpg" alt="" loading="lazy"><b>2</b></span><span class="tt">สาเหตุ การวินิจฉัย และการรักษาทางจิตเวช</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/ba5f50d6-4aa8-4d56-85d4-bcefbabb0afb" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/b53f1312-2842-4124-901b-53cfd541526f.jpg" alt="" loading="lazy"><b>3</b></span><span class="tt">ปฏิบัติการพยาบาลสุขภาพจิตและจิตเวช: การเรียนรู้สู่การปฏิบัติ</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/76e691b8-e37d-4ef1-a01b-0a5ed3383786" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/1421b641-6ea4-4a93-aee7-a91ded3ecec3.jpg" alt="" loading="lazy"><b>4</b></span><span class="tt">การใช้ยาจิตเวชในทางคลินิก</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/aa434119-a6f9-4563-ab26-a3c8e70dabdc" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/c10052fa-98ee-492b-8edb-a403c11da46a.jpg" alt="" loading="lazy"><b>5</b></span><span class="tt">การพยาบาลสตรีในระยะตั้งครรภ์และระยะคลอด</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/f7064fb3-36f8-43e4-ade0-229eb2649578" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/1ae87297-304f-4fc7-bdf5-49865d3234f1.jpg" alt="" loading="lazy"><b>6</b></span><span class="tt">การพยาบาลสุขภาพจิตและจิตเวช แนวคิดสำหรับการปฏิบัติงานบนคลินิก</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/f9643563-2dd5-4997-80e2-6cf3cf1d950f" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/86f68c0a-5c13-4234-846b-d8c17d01b369.jpg" alt="" loading="lazy"><b>7</b></span><span class="tt">การพยาบาลจิตเวช (Psychiatric Nursing)</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/8712c9d6-94d5-406d-a638-816e65ccd87b" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/b409ddc3-def2-481b-af00-a51b25663a60.jpg" alt="" loading="lazy"><b>8</b></span><span class="tt">ระยะตั้งครรภ์ คลอด และหลังคลอด การพยาบาล</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/a897ae40-acec-4919-94f5-0b212094034c" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/6a367684-7b0e-4a15-a6a1-b298ef7c1f4d.jpg" alt="" loading="lazy"><b>9</b></span><span class="tt">การพยาบาลสุขภาพจิตและจิตเวชร่วมสมัย ตามระบบ ICD-11 และ DSM-5</span></a>
+<a class="bk" href="https://elibrary-bcnn.cu-elibrary.com/rent/ebook/detail/ab6c6135-f2e4-4ddd-b7a5-28b2c37330ea" target="_blank"><span class="cv"><img src="https://d1kjpd0qoskhdx.cloudfront.net/image/cover/medium/8f8eea15-f565-4792-a42b-e8d995c81871.jpg" alt="" loading="lazy"><b>10</b></span><span class="tt">การพยาบาลพื้นฐาน: หลักการและการปฏิบัติ</span></a>
+</div>
+</div></div>
+<script>
+document.querySelectorAll('.nav button').forEach(function(b){b.addEventListener('click',function(){var r=document.getElementById('row');r.scrollBy({left:(+b.dataset.d)*r.clientWidth*0.8,behavior:'smooth'});});});
+</script>
+<script>
+(function(){var c=document.querySelector('.bc');function fit(){c.style.zoom=1;var h=c.scrollHeight,v=window.innerHeight;if(!(v>0&&h>0))return;var z=Math.max(Math.min(v/h,1),0.55);c.style.zoom=z;for(var i=0;i<3;i++){var hh=c.scrollHeight*z;if(hh<=v+1)break;z=Math.max(z*v/hh,0.55);c.style.zoom=z;}}
+window.addEventListener('resize',fit);window.addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);fit();})();
+</script>

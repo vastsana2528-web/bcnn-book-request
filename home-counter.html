@@ -1,0 +1,37 @@
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;height:100%;overflow:hidden}body{display:flex;flex-direction:column;justify-content:center}
+.bc{padding:4px;font-family:'IBM Plex Sans Thai','Loma',sans-serif;color:#1F2933;font-size:14px;line-height:1.4}
+.card{background:#fff;border:1px solid #E1E5EB;border-radius:16px;padding:18px 20px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ic{width:36px;height:36px;border-radius:10px;background:#E3F1EF;color:#0E7C74;display:flex;align-items:center;justify-content:center;flex:none}
+.hd b{font-family:'Anuphan','Loma',sans-serif;font-size:16px;color:#0B2545}
+.dot{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#5B6675}
+.dot i{width:8px;height:8px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.tot{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px}
+.tot span{font-family:'Anuphan','Loma',sans-serif;font-size:40px;font-weight:700;color:#0B2545;letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1.1}
+.tot small{color:#5B6675;font-size:14px}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st div{background:#F3F5F8;border-radius:10px;padding:8px 10px}
+.st small{display:block;color:#5B6675;font-size:12px}
+.st b{font-size:18px;color:#0E7C74;font-variant-numeric:tabular-nums}
+</style>
+<div class="bc"><div class="card">
+<div class="hd"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>ผู้เข้าชมเว็บไซต์</b></div>
+<div class="tot"><span id="t">—</span><small>ครั้ง</small></div>
+<div class="st"><div><small>วันนี้</small><b id="d">—</b></div><div><small>เมื่อวาน</small><b id="y">—</b></div><div><small>เดือนนี้</small><b id="m">—</b></div></div>
+</div></div>
+<script>
+(function(){
+var API="https://script.google.com/macros/s/AKfycbw8rbjNzBoMr-szViG6ooakrpdFSj3-gc7TBf_cpjDPduru-CuBnG148kPalMmHqJItzQ/exec";
+var add='1';try{var k='bcnn_v_'+new Date().toISOString().slice(0,10);if(sessionStorage.getItem(k))add='0';else sessionStorage.setItem(k,'1');}catch(e){}
+function fmt(n){return Number(n||0).toLocaleString('th-TH');}
+function up(el,to){var t0=null,from=Math.max(0,to-Math.min(to,60));function f(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/700,1);el.textContent=fmt(Math.round(from+(to-from)*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
+fetch(API+'?action=visit&count='+add).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)return;up(document.getElementById('t'),j.total);document.getElementById('d').textContent=fmt(j.today);document.getElementById('y').textContent=fmt(j.yesterday);document.getElementById('m').textContent=fmt(j.month);}).catch(function(){});
+})();
+</script>
+<script>
+(function(){var c=document.querySelector('.bc');function fit(){c.style.zoom=1;var h=c.scrollHeight,v=window.innerHeight;if(!(v>0&&h>0))return;var z=Math.max(Math.min(v/h,1),0.55);c.style.zoom=z;for(var i=0;i<3;i++){var hh=c.scrollHeight*z;if(hh<=v+1)break;z=Math.max(z*v/hh,0.55);c.style.zoom=z;}}
+window.addEventListener('resize',fit);window.addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);fit();})();
+</script>
